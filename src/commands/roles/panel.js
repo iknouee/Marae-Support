@@ -4,7 +4,7 @@ const {
   MessageFlags,
 } = require('discord.js');
 const RolePanel = require('../../models/RolePanel');
-const { refreshPanel } = require('../../utils/panelManager');
+const { refreshPanel, refreshPanels } = require('../../utils/panelManager');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -142,12 +142,19 @@ async function deletePanel(interaction) {
     return interaction.reply({ content: `no panel called **${name}**.`, flags: MessageFlags.Ephemeral });
   }
 
-  // Try to delete the message
-  try {
-    const channel = interaction.guild.channels.cache.get(panel.channelId);
-    const msg = await channel.messages.fetch(panel.messageId);
-    await msg.delete();
-  } catch {}
+  // Refresh the combined message without this panel
+  // Check if other panels exist in same channel
+  const remaining = await RolePanel.find({ guildId: interaction.guild.id, channelId: panel.channelId });
+  if (remaining.length > 0) {
+    await refreshPanels(interaction.guild, panel.channelId);
+  } else {
+    // No panels left, delete the message
+    try {
+      const channel = interaction.guild.channels.cache.get(panel.channelId);
+      const msg = await channel.messages.fetch(panel.messageId);
+      await msg.delete();
+    } catch {}
+  }
 
   await interaction.reply({ content: `done ♡ deleted **${name}** panel.`, flags: MessageFlags.Ephemeral });
 }

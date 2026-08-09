@@ -11,6 +11,7 @@ const rolePanelSchema = new Schema({
     label: String,
     emoji: String,
   }],
+  createdAt: { type: Date, default: Date.now },
 });
 
 rolePanelSchema.index({ guildId: 1, type: 1 }, { unique: true });
