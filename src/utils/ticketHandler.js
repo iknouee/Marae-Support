@@ -127,7 +127,7 @@ async function handleTicketModal(interaction) {
 
   const buttons = new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId('ticket_close').setLabel('close').setStyle(ButtonStyle.Secondary).setEmoji('🔒'),
-    new ButtonBuilder().setCustomId('ticket_claim').setLabel('claim').setStyle(ButtonStyle.Secondary).setEmoji('♡'),
+    new ButtonBuilder().setCustomId('ticket_claim').setLabel('claim').setStyle(ButtonStyle.Secondary).setEmoji('🙋'),
   );
 
   await channel.send({ content: `${interaction.user}`, embeds: [embed], components: [buttons] });
