@@ -6,87 +6,101 @@ const {
 const RolePanel = require('../models/RolePanel');
 const { embedImage, embedColor } = require('../config');
 
-async function refreshPanel(guild, type) {
-  const panel = await RolePanel.findOne({ guildId: guild.id, type });
-  if (!panel) return null;
+// Refreshes the combined panel message for a channel
+// All panels in the same channel share one embed + multiple dropdowns
+async function refreshPanels(guild, channelId) {
+  const panels = await RolePanel.find({ guildId: guild.id, channelId }).sort({ createdAt: 1 });
+  if (panels.length === 0) return;
 
-  const channel = guild.channels.cache.get(panel.channelId);
-  if (!channel) return null;
+  const channel = guild.channels.cache.get(channelId);
+  if (!channel) return;
+
+  // Build one embed with all panels listed
+  let description = `── ⊹ ⁺ ── roles ── ⁺ ⊹ ──\n\npick your roles from the dropdowns below ♡\n`;
+
+  for (const panel of panels) {
+    if (panel.roles.length > 0) {
+      description += `\n**${panel.type}**\n`;
+      description += panel.roles.map(r => `${r.emoji || '♡'} <@&${r.roleId}>`).join('\n') + '\n';
+    }
+  }
 
   const embed = new EmbedBuilder()
     .setColor(embedColor)
-    .setDescription(
-      `── ⊹ ⁺ ── ${type} ── ⁺ ⊹ ──\n\n` +
-      (panel.exclusive
-        ? `pick one from the dropdown below.\nselect again to switch.`
-        : `choose from the dropdown below.\npick as many as you want, deselect to remove.`) +
-      '\n\n' +
-      panel.roles.map(r => `${r.emoji || '♡'} <@&${r.roleId}>`).join('\n')
-    )
+    .setDescription(description)
     .setImage(embedImage)
-    .setFooter({ text: `marae ♡ ${type}` });
+    .setFooter({ text: 'marae ♡ roles' });
 
-  if (panel.roles.length === 0) {
-    const row = new ActionRowBuilder().addComponents(
-      new StringSelectMenuBuilder()
-        .setCustomId(`panel_${type}`)
-        .setPlaceholder(`pick your ${type}...`)
-        .setMinValues(0)
-        .setMaxValues(1)
-        .addOptions([{ label: 'no roles yet...', value: 'none' }])
-        .setDisabled(true)
-    );
+  // Build dropdown rows (max 5 per message)
+  const rows = [];
+  for (const panel of panels) {
+    if (rows.length >= 5) break; // Discord max 5 action rows
 
-    if (panel.messageId) {
-      try {
-        const msg = await channel.messages.fetch(panel.messageId);
-        await msg.edit({ embeds: [embed], components: [row] });
-      } catch {
-        const msg = await channel.send({ embeds: [embed], components: [row] });
+    if (panel.roles.length === 0) {
+      rows.push(
+        new ActionRowBuilder().addComponents(
+          new StringSelectMenuBuilder()
+            .setCustomId(`panel_${panel.type}`)
+            .setPlaceholder(`pick your ${panel.type}...`)
+            .setMinValues(0)
+            .setMaxValues(1)
+            .addOptions([{ label: 'no roles yet...', value: 'none' }])
+            .setDisabled(true)
+        )
+      );
+    } else {
+      const options = panel.roles.map(r => ({
+        label: r.label,
+        value: r.roleId,
+        emoji: r.emoji || undefined,
+      }));
+
+      const maxValues = panel.exclusive ? 1 : panel.roles.length;
+
+      rows.push(
+        new ActionRowBuilder().addComponents(
+          new StringSelectMenuBuilder()
+            .setCustomId(`panel_${panel.type}`)
+            .setPlaceholder(`pick your ${panel.type}...`)
+            .setMinValues(0)
+            .setMaxValues(maxValues)
+            .addOptions(options)
+        )
+      );
+    }
+  }
+
+  // Find existing message or send new one
+  // Use the first panel's messageId as the shared message
+  const firstPanel = panels[0];
+
+  if (firstPanel.messageId) {
+    try {
+      const msg = await channel.messages.fetch(firstPanel.messageId);
+      await msg.edit({ embeds: [embed], components: rows });
+    } catch {
+      // Message deleted, send new one
+      const msg = await channel.send({ embeds: [embed], components: rows });
+      // Update all panels with the new messageId
+      for (const panel of panels) {
         panel.messageId = msg.id;
         await panel.save();
       }
-    } else {
-      const msg = await channel.send({ embeds: [embed], components: [row] });
-      panel.messageId = msg.id;
-      await panel.save();
-    }
-    return panel;
-  }
-
-  const options = panel.roles.map(r => ({
-    label: r.label,
-    value: r.roleId,
-    emoji: r.emoji || undefined,
-  }));
-
-  const maxValues = panel.exclusive ? 1 : panel.roles.length;
-
-  const row = new ActionRowBuilder().addComponents(
-    new StringSelectMenuBuilder()
-      .setCustomId(`panel_${type}`)
-      .setPlaceholder(`pick your ${type}...`)
-      .setMinValues(0)
-      .setMaxValues(maxValues)
-      .addOptions(options)
-  );
-
-  if (panel.messageId) {
-    try {
-      const msg = await channel.messages.fetch(panel.messageId);
-      await msg.edit({ embeds: [embed], components: [row] });
-    } catch {
-      const msg = await channel.send({ embeds: [embed], components: [row] });
-      panel.messageId = msg.id;
-      await panel.save();
     }
   } else {
-    const msg = await channel.send({ embeds: [embed], components: [row] });
-    panel.messageId = msg.id;
-    await panel.save();
+    const msg = await channel.send({ embeds: [embed], components: rows });
+    for (const panel of panels) {
+      panel.messageId = msg.id;
+      await panel.save();
+    }
   }
+}
 
-  return panel;
+// Called when a panel is added/removed — refreshes based on panel type
+async function refreshPanel(guild, type) {
+  const panel = await RolePanel.findOne({ guildId: guild.id, type });
+  if (!panel) return;
+  await refreshPanels(guild, panel.channelId);
 }
 
 async function handlePanelSelect(interaction) {
@@ -140,4 +154,4 @@ async function handlePanelSelect(interaction) {
   });
 }
 
-module.exports = { refreshPanel, handlePanelSelect };
+module.exports = { refreshPanel, refreshPanels, handlePanelSelect };
