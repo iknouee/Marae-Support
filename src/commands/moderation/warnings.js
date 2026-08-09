@@ -25,19 +25,21 @@ module.exports = {
     }).sort({ createdAt: -1 }).limit(10);
 
     if (warnings.length === 0) {
-      return interaction.reply({ content: `✅ ${user.tag} has no warnings.`, ephemeral: true });
+      return interaction.reply({ content: `${user.tag} has no warnings.`, ephemeral: true });
     }
 
     const warningList = warnings.map((w, i) => {
       const date = `<t:${Math.floor(w.createdAt.getTime() / 1000)}:R>`;
-      return `**${i + 1}.** ${w.reason}\n   By <@${w.moderatorId}> — ${date} | ID: \`${w._id}\``;
+      return `**${i + 1}.** ${w.reason}\n   by <@${w.moderatorId}> — ${date}`;
     }).join('\n\n');
 
     const embed = new EmbedBuilder()
       .setColor(embedColor)
-      .setTitle(`⚠️ Warnings for ${user.tag}`)
-      .setDescription(warningList)
-      .setFooter({ text: `Total: ${warnings.length} warning(s)` })
+      .setDescription(
+        `── ⊹ ⁺ ── warnings ── ⁺ ⊹ ──\n\n` +
+        `**${user.tag}** — ${warnings.length} warning(s)\n\n` +
+        warningList
+      )
       .setTimestamp();
 
     await interaction.reply({ embeds: [embed] });

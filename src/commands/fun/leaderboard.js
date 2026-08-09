@@ -15,22 +15,22 @@ module.exports = {
       .limit(10);
 
     if (users.length === 0) {
-      return interaction.editReply({ content: 'No one has earned XP yet!' });
+      return interaction.editReply({ content: 'no one has earned xp yet.' });
     }
 
-    const medals = ['🥇', '🥈', '🥉'];
     const list = users.map((u, i) => {
-      const medal = medals[i] || `**${i + 1}.**`;
-      return `${medal} <@${u.userId}> — Level **${u.level}** (${u.xp} XP)`;
+      const medal = i === 0 ? '♡' : i === 1 ? '⊹' : i === 2 ? '⁺' : `${i + 1}.`;
+      return `${medal} <@${u.userId}> — lvl **${u.level}** (${u.xp} xp)`;
     }).join('\n');
 
     const embed = new EmbedBuilder()
       .setColor(embedColor)
-      .setTitle('˚₊‧ Marae Leaderboard ‧₊˚')
-      .setDescription(list)
+      .setDescription(
+        `── ⊹ ⁺ ── leaderboard ── ⁺ ⊹ ──\n\n` +
+        list
+      )
       .setImage(embedImage)
-      .setFooter({ text: `${users.length} members ranked` })
-      .setTimestamp();
+      .setFooter({ text: `marae ♡ ${users.length} members ranked` });
 
     await interaction.editReply({ embeds: [embed] });
   },

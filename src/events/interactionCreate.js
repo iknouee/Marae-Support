@@ -1,5 +1,5 @@
 const { Events, InteractionType } = require('discord.js');
-const { handleReactionRoleSelect } = require('../utils/reactionRoleHandler');
+const { handlePanelSelect } = require('../utils/panelManager');
 const { handleTicketButton, handleTicketModal } = require('../utils/ticketHandler');
 const { handleGiveawayButton } = require('../utils/giveawayHandler');
 const { handlePollButton } = require('../utils/pollHandler');
@@ -16,7 +16,7 @@ module.exports = {
         await command.execute(interaction);
       } catch (error) {
         console.error(`Error executing ${interaction.commandName}:`, error);
-        const reply = { content: '❌ There was an error executing this command.', ephemeral: true };
+        const reply = { content: 'something went wrong.', ephemeral: true };
         if (interaction.replied || interaction.deferred) {
           await interaction.followUp(reply);
         } else {
@@ -26,10 +26,10 @@ module.exports = {
       return;
     }
 
-    // Select menus (reaction roles)
+    // Select menus (role panels)
     if (interaction.isStringSelectMenu()) {
-      if (interaction.customId.startsWith('reactionrole_')) {
-        await handleReactionRoleSelect(interaction);
+      if (interaction.customId.startsWith('panel_')) {
+        await handlePanelSelect(interaction);
       }
       return;
     }

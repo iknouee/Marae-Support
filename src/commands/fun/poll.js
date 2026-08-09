@@ -4,7 +4,6 @@ const {
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
-  PermissionFlagsBits,
 } = require('discord.js');
 const Poll = require('../../models/Poll');
 const { embedImage, embedColor } = require('../../config');
@@ -31,7 +30,7 @@ module.exports = {
 
     const question = interaction.options.getString('question');
     const options = [];
-    const emojis = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣'];
+    const emojis = ['♡', '⊹', '⁺', '✧', '˚'];
 
     for (let i = 1; i <= 5; i++) {
       const opt = interaction.options.getString(`option${i}`);
@@ -42,13 +41,15 @@ module.exports = {
 
     const embed = new EmbedBuilder()
       .setColor(embedColor)
-      .setTitle('📊 ' + question)
-      .setDescription(optionsList + '\n\n*Click a button below to vote!*')
+      .setDescription(
+        `── ⊹ ⁺ ── poll ── ⁺ ⊹ ──\n\n` +
+        `**${question}**\n\n` +
+        optionsList + '\n\n' +
+        `vote below ♡`
+      )
       .setImage(embedImage)
-      .setFooter({ text: `Poll by ${interaction.user.username} ♡` })
-      .setTimestamp();
+      .setFooter({ text: `asked by ${interaction.user.username}` });
 
-    // Create poll in DB first to get ID
     const poll = await Poll.create({
       guildId: interaction.guild.id,
       channelId: interaction.channel.id,
@@ -58,10 +59,9 @@ module.exports = {
       createdBy: interaction.user.id,
     });
 
-    // Create buttons
     const rows = [];
     let currentRow = new ActionRowBuilder();
-    
+
     for (let i = 0; i < options.length; i++) {
       if (i > 0 && i % 5 === 0) {
         rows.push(currentRow);
@@ -71,7 +71,6 @@ module.exports = {
         new ButtonBuilder()
           .setCustomId(`poll_${poll._id}_${i}`)
           .setLabel(options[i].label)
-          .setEmoji(options[i].emoji)
           .setStyle(ButtonStyle.Secondary)
       );
     }
@@ -79,7 +78,6 @@ module.exports = {
 
     const message = await interaction.editReply({ embeds: [embed], components: rows });
 
-    // Update poll with message ID
     poll.messageId = message.id;
     await poll.save();
   },

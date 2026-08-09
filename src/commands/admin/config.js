@@ -84,30 +84,30 @@ module.exports = {
 };
 
 async function viewConfig(interaction, config) {
-  const embed = new EmbedBuilder()
-    .setColor(embedColor)
-    .setTitle('˚₊‧ Server Configuration ‧₊˚')
-    .addFields(
-      { name: '📨 Welcome', value: config.welcomeChannel ? `<#${config.welcomeChannel}>` : 'Not set', inline: true },
-      { name: '👋 Goodbye', value: config.goodbyeChannel ? `<#${config.goodbyeChannel}>` : 'Not set', inline: true },
-      { name: '📋 Modlog', value: config.modlogChannel ? `<#${config.modlogChannel}>` : 'Not set', inline: true },
-      { name: '🎫 Ticket Category', value: config.ticketCategory ? `<#${config.ticketCategory}>` : 'Not set', inline: true },
-      { name: '🎫 Ticket Logs', value: config.ticketLogChannel ? `<#${config.ticketLogChannel}>` : 'Not set', inline: true },
-      { name: '🎫 Support Role', value: config.ticketSupportRole ? `<@&${config.ticketSupportRole}>` : 'Not set', inline: true },
-      { name: '⭐ Leveling', value: config.levelingEnabled ? '✅ Enabled' : '❌ Disabled', inline: true },
-      { name: '📢 Level-Up Channel', value: config.levelUpChannel ? `<#${config.levelUpChannel}>` : 'Same channel', inline: true },
-      { name: '⚡ XP Settings', value: `${config.xpMin}-${config.xpMax} XP / ${config.xpCooldown}s cooldown`, inline: true },
-    )
-    .setImage(embedImage)
-    .setTimestamp();
+  let description = `── ⊹ ⁺ ── config ── ⁺ ⊹ ──\n\n`;
+  description += `**welcome:** ${config.welcomeChannel ? `<#${config.welcomeChannel}>` : 'not set'}\n`;
+  description += `**goodbye:** ${config.goodbyeChannel ? `<#${config.goodbyeChannel}>` : 'not set'}\n`;
+  description += `**modlog:** ${config.modlogChannel ? `<#${config.modlogChannel}>` : 'not set'}\n\n`;
+  description += `**tickets category:** ${config.ticketCategory ? `<#${config.ticketCategory}>` : 'not set'}\n`;
+  description += `**ticket logs:** ${config.ticketLogChannel ? `<#${config.ticketLogChannel}>` : 'not set'}\n`;
+  description += `**support role:** ${config.ticketSupportRole ? `<@&${config.ticketSupportRole}>` : 'not set'}\n\n`;
+  description += `**leveling:** ${config.levelingEnabled ? 'on' : 'off'}\n`;
+  description += `**level-up channel:** ${config.levelUpChannel ? `<#${config.levelUpChannel}>` : 'same channel'}\n`;
+  description += `**xp:** ${config.xpMin}-${config.xpMax} per message / ${config.xpCooldown}s cooldown\n`;
 
   if (config.levelRoles && config.levelRoles.length > 0) {
     const roleList = config.levelRoles
       .sort((a, b) => a.level - b.level)
-      .map(lr => `Level ${lr.level} → <@&${lr.roleId}>`)
+      .map(lr => `lvl ${lr.level} → <@&${lr.roleId}>`)
       .join('\n');
-    embed.addFields({ name: '🏆 Level Roles', value: roleList });
+    description += `\n**level roles:**\n${roleList}`;
   }
+
+  const embed = new EmbedBuilder()
+    .setColor(embedColor)
+    .setDescription(description)
+    .setImage(embedImage)
+    .setFooter({ text: 'marae ♡ config' });
 
   await interaction.reply({ embeds: [embed], ephemeral: true });
 }
@@ -120,7 +120,7 @@ async function setWelcome(interaction, config) {
   if (message) config.welcomeMessage = message;
   await config.save();
 
-  await interaction.reply({ content: `✅ Welcome channel set to ${channel}!`, ephemeral: true });
+  await interaction.reply({ content: `done ♡ welcome channel set to ${channel}.`, ephemeral: true });
 }
 
 async function setGoodbye(interaction, config) {
@@ -131,7 +131,7 @@ async function setGoodbye(interaction, config) {
   if (message) config.goodbyeMessage = message;
   await config.save();
 
-  await interaction.reply({ content: `✅ Goodbye channel set to ${channel}!`, ephemeral: true });
+  await interaction.reply({ content: `done ♡ goodbye channel set to ${channel}.`, ephemeral: true });
 }
 
 async function setModlog(interaction, config) {
@@ -140,7 +140,7 @@ async function setModlog(interaction, config) {
   config.modlogChannel = channel.id;
   await config.save();
 
-  await interaction.reply({ content: `✅ Modlog channel set to ${channel}!`, ephemeral: true });
+  await interaction.reply({ content: `done ♡ modlog channel set to ${channel}.`, ephemeral: true });
 }
 
 async function setTickets(interaction, config) {
@@ -153,7 +153,7 @@ async function setTickets(interaction, config) {
   if (supportRole) config.ticketSupportRole = supportRole.id;
   await config.save();
 
-  await interaction.reply({ content: '✅ Ticket system configured!', ephemeral: true });
+  await interaction.reply({ content: 'done ♡ ticket system configured.', ephemeral: true });
 }
 
 async function setLeveling(interaction, config) {
@@ -171,7 +171,7 @@ async function setLeveling(interaction, config) {
   await config.save();
 
   await interaction.reply({
-    content: `✅ Leveling ${enabled ? 'enabled' : 'disabled'}!`,
+    content: `done ♡ leveling ${enabled ? 'enabled' : 'disabled'}.`,
     ephemeral: true,
   });
 }
@@ -188,7 +188,7 @@ async function addLevelRole(interaction, config) {
   await config.save();
 
   await interaction.reply({
-    content: `✅ Level ${level} will now award the **${role.name}** role!`,
+    content: `done ♡ level ${level} will now award **${role.name}**.`,
     ephemeral: true,
   });
 }

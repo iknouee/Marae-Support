@@ -24,7 +24,7 @@ module.exports = {
       else timeStr = `${Math.floor(duration / 3600)}h ${Math.floor((duration % 3600) / 60)}m`;
 
       const reply = await message.reply({
-        content: `Welcome back, ${message.author}! You were AFK for **${timeStr}**.`,
+        content: `welcome back ${message.author}, you were afk for **${timeStr}** ♡`,
         allowedMentions: { repliedUser: false },
       });
       setTimeout(() => reply.delete().catch(() => {}), 5000);
@@ -40,7 +40,7 @@ module.exports = {
       if (mentionedAfk) {
         const timestamp = Math.floor(mentionedAfk.timestamp.getTime() / 1000);
         await message.reply({
-          content: `**${user.username}** is AFK: ${mentionedAfk.reason} — <t:${timestamp}:R>`,
+          content: `**${user.username}** is afk: ${mentionedAfk.reason} — <t:${timestamp}:R>`,
           allowedMentions: { repliedUser: false },
         });
       }
@@ -87,8 +87,7 @@ module.exports = {
 
       const levelUpEmbed = new EmbedBuilder()
         .setColor(embedColor)
-        .setDescription(`🎉 ${message.author} reached **Level ${userLevel.level}**!`)
-        .setFooter({ text: 'Keep chatting to level up ♡' });
+        .setDescription(`${message.author} reached **level ${userLevel.level}** ⊹ keep chatting ♡`);
 
       const targetChannel = config.levelUpChannel
         ? message.guild.channels.cache.get(config.levelUpChannel)

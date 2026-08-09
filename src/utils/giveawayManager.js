@@ -30,28 +30,26 @@ async function checkGiveaways(client) {
       giveaway.winnerIds = winners;
       await giveaway.save();
 
-      // Update embed
       const winnerMentions = winners.length > 0
         ? winners.map(id => `<@${id}>`).join(', ')
-        : 'No valid entries';
+        : 'no one entered';
 
       const embed = new EmbedBuilder()
         .setColor(embedColor)
-        .setTitle('🎉 GIVEAWAY ENDED 🎉')
-        .setDescription(`**Prize:** ${giveaway.prize}\n**Winner(s):** ${winnerMentions}\n**Hosted by:** <@${giveaway.hostId}>`)
-        .addFields(
-          { name: 'Entries', value: `${giveaway.participants.length}`, inline: true },
-          { name: 'Winners', value: `${giveaway.winners}`, inline: true },
+        .setDescription(
+          `── ⊹ ⁺ ── giveaway ended ── ⁺ ⊹ ──\n\n` +
+          `**${giveaway.prize}**\n\n` +
+          `winner(s): ${winnerMentions}\n` +
+          `entries: ${giveaway.participants.length} ⊹ hosted by <@${giveaway.hostId}>`
         )
         .setImage(embedImage)
+        .setFooter({ text: 'marae ♡ congrats' })
         .setTimestamp();
 
       await message.edit({ embeds: [embed], components: [] });
 
       if (winners.length > 0) {
-        await channel.send(`🎉 Congratulations ${winnerMentions}! You won **${giveaway.prize}**!`);
-      } else {
-        await channel.send(`No one entered the giveaway for **${giveaway.prize}**.`);
+        await channel.send(`congrats ${winnerMentions}! you won **${giveaway.prize}** ♡`);
       }
     } catch (error) {
       console.error('Giveaway check error:', error);

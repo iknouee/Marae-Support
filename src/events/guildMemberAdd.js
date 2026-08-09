@@ -19,11 +19,14 @@ module.exports = {
 
     const embed = new EmbedBuilder()
       .setColor(embedColor)
-      .setTitle('˚₊‧ Welcome to Marae ‧₊˚')
-      .setDescription(message)
+      .setDescription(
+        `── ⊹ ⁺ ── welcome ── ⁺ ⊹ ──\n\n` +
+        `${message}\n\n` +
+        `you're member **#${member.guild.memberCount}** ♡`
+      )
       .setThumbnail(member.user.displayAvatarURL({ dynamic: true, size: 256 }))
       .setImage(embedImage)
-      .setFooter({ text: `Member #${member.guild.memberCount}` })
+      .setFooter({ text: 'marae' })
       .setTimestamp();
 
     await channel.send({ content: member.toString(), embeds: [embed] });

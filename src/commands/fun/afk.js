@@ -22,7 +22,7 @@ module.exports = {
 
     const embed = new EmbedBuilder()
       .setColor(embedColor)
-      .setDescription(`💤 ${interaction.user} is now AFK: **${reason}**`);
+      .setDescription(`${interaction.user} is now afk — **${reason}** ♡`);
 
     await interaction.reply({ embeds: [embed] });
   },
