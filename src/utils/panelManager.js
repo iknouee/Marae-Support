@@ -6,27 +6,6 @@ const {
 const RolePanel = require('../models/RolePanel');
 const { embedImage, embedColor } = require('../config');
 
-const panelMeta = {
-  ping: {
-    title: '── ⊹ ⁺ ── pings ── ⁺ ⊹ ──',
-    description: 'choose which pings you wanna receive.\npick as many as you want, deselect to remove.',
-    footer: 'marae ♡ pings',
-    placeholder: 'pick your pings...',
-  },
-  color: {
-    title: '── ⊹ ⁺ ── colors ── ⁺ ⊹ ──',
-    description: 'pick a name color that fits your vibe.\nyou can only have one at a time.',
-    footer: 'marae ♡ colors',
-    placeholder: 'pick your color...',
-  },
-  role: {
-    title: '── ⊹ ⁺ ── roles ── ⁺ ⊹ ──',
-    description: 'grab some roles that describe you.\npick as many as you want, deselect to remove.',
-    footer: 'marae ♡ roles',
-    placeholder: 'pick your roles...',
-  },
-};
-
 async function refreshPanel(guild, type) {
   const panel = await RolePanel.findOne({ guildId: guild.id, type });
   if (!panel) return null;
@@ -34,24 +13,24 @@ async function refreshPanel(guild, type) {
   const channel = guild.channels.cache.get(panel.channelId);
   if (!channel) return null;
 
-  const meta = panelMeta[type];
-
   const embed = new EmbedBuilder()
     .setColor(embedColor)
-    .setTitle(meta.title)
     .setDescription(
-      meta.description + '\n\n' +
+      `── ⊹ ⁺ ── ${type} ── ⁺ ⊹ ──\n\n` +
+      (panel.exclusive
+        ? `pick one from the dropdown below.\nselect again to switch.`
+        : `choose from the dropdown below.\npick as many as you want, deselect to remove.`) +
+      '\n\n' +
       panel.roles.map(r => `${r.emoji || '♡'} <@&${r.roleId}>`).join('\n')
     )
     .setImage(embedImage)
-    .setFooter({ text: meta.footer });
+    .setFooter({ text: `marae ♡ ${type}` });
 
   if (panel.roles.length === 0) {
-    // No roles yet, send placeholder
     const row = new ActionRowBuilder().addComponents(
       new StringSelectMenuBuilder()
         .setCustomId(`panel_${type}`)
-        .setPlaceholder(meta.placeholder)
+        .setPlaceholder(`pick your ${type}...`)
         .setMinValues(0)
         .setMaxValues(1)
         .addOptions([{ label: 'no roles yet...', value: 'none' }])
@@ -81,12 +60,12 @@ async function refreshPanel(guild, type) {
     emoji: r.emoji || undefined,
   }));
 
-  const maxValues = type === 'color' ? 1 : panel.roles.length;
+  const maxValues = panel.exclusive ? 1 : panel.roles.length;
 
   const row = new ActionRowBuilder().addComponents(
     new StringSelectMenuBuilder()
       .setCustomId(`panel_${type}`)
-      .setPlaceholder(meta.placeholder)
+      .setPlaceholder(`pick your ${type}...`)
       .setMinValues(0)
       .setMaxValues(maxValues)
       .addOptions(options)
@@ -123,8 +102,8 @@ async function handlePanelSelect(interaction) {
   const added = [];
   const removed = [];
 
-  if (type === 'color') {
-    // Remove all color roles first, then add selected
+  if (panel.exclusive) {
+    // Remove all roles from this panel first, then add selected
     for (const roleId of allRoleIds) {
       if (interaction.member.roles.cache.has(roleId)) {
         await interaction.member.roles.remove(roleId).catch(() => {});
@@ -161,4 +140,4 @@ async function handlePanelSelect(interaction) {
   });
 }
 
-module.exports = { refreshPanel, handlePanelSelect, panelMeta };
+module.exports = { refreshPanel, handlePanelSelect };

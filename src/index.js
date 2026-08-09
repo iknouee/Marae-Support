@@ -51,3 +51,12 @@ mongoose.connect(process.env.MONGODB_URI)
     console.error('❌ Startup error:', err);
     process.exit(1);
   });
+
+// Prevent unhandled rejections from crashing the bot
+process.on('unhandledRejection', (error) => {
+  console.error('Unhandled rejection:', error.message || error);
+});
+
+client.on('error', (error) => {
+  console.error('Client error:', error.message || error);
+});
