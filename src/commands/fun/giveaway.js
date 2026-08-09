@@ -59,7 +59,7 @@ async function startGiveaway(interaction) {
 
   const duration = ms(durationStr);
   if (!duration || duration < 10000) {
-    return interaction.editReply({ content: '❌ Invalid duration. Min 10 seconds.' });
+    return interaction.editReply({ content: 'invalid duration. min 10 seconds.' });
   }
 
   const endsAt = new Date(Date.now() + duration);
@@ -67,20 +67,22 @@ async function startGiveaway(interaction) {
 
   const embed = new EmbedBuilder()
     .setColor(embedColor)
-    .setTitle('🎉 GIVEAWAY 🎉')
-    .setDescription(`**Prize:** ${prize}\n**Winners:** ${winnersCount}\n**Hosted by:** ${interaction.user}\n**Ends:** <t:${timestamp}:R>`)
-    .addFields(
-      { name: 'Entries', value: '0', inline: true },
+    .setDescription(
+      `── ⊹ ⁺ ── giveaway ── ⁺ ⊹ ──\n\n` +
+      `**${prize}**\n\n` +
+      `ends <t:${timestamp}:R>\n` +
+      `${winnersCount} winner(s) ⊹ hosted by ${interaction.user}\n\n` +
+      `click the button to enter ♡`
     )
     .setImage(embedImage)
-    .setFooter({ text: 'Click the button below to enter!' })
-    .setTimestamp(endsAt);
+    .setFooter({ text: 'marae ♡ good luck' });
 
   const row = new ActionRowBuilder().addComponents(
     new ButtonBuilder()
       .setCustomId('giveaway_enter')
-      .setLabel('Enter Giveaway 🎉')
-      .setStyle(ButtonStyle.Primary),
+      .setLabel('enter')
+      .setStyle(ButtonStyle.Secondary)
+      .setEmoji('♡'),
   );
 
   const message = await channel.send({ embeds: [embed], components: [row] });
@@ -95,7 +97,7 @@ async function startGiveaway(interaction) {
     endsAt,
   });
 
-  await interaction.editReply({ content: `✅ Giveaway started in ${channel}! Ends <t:${timestamp}:R>` });
+  await interaction.editReply({ content: `done ♡ giveaway started in ${channel}.` });
 }
 
 async function endGiveaway(interaction) {
@@ -105,14 +107,13 @@ async function endGiveaway(interaction) {
   const giveaway = await Giveaway.findOne({ messageId, guildId: interaction.guild.id, ended: false });
 
   if (!giveaway) {
-    return interaction.editReply({ content: '❌ Active giveaway not found with that message ID.' });
+    return interaction.editReply({ content: 'couldn\'t find an active giveaway with that id.' });
   }
 
-  // Set end time to now so the interval picks it up
   giveaway.endsAt = new Date(0);
   await giveaway.save();
 
-  await interaction.editReply({ content: '✅ Giveaway will end in the next few seconds.' });
+  await interaction.editReply({ content: 'done ♡ giveaway ending shortly.' });
 }
 
 async function reroll(interaction) {
@@ -122,16 +123,14 @@ async function reroll(interaction) {
   const newWinners = await rerollGiveaway(messageId);
 
   if (newWinners === null) {
-    return interaction.editReply({ content: '❌ Ended giveaway not found with that message ID.' });
+    return interaction.editReply({ content: 'couldn\'t find an ended giveaway with that id.' });
   }
   if (newWinners.length === 0) {
-    return interaction.editReply({ content: '❌ No other participants to reroll.' });
+    return interaction.editReply({ content: 'no other participants to reroll.' });
   }
 
   const winnerMentions = newWinners.map(id => `<@${id}>`).join(', ');
-  
-  const channel = interaction.channel;
-  await channel.send(`🎉 **Reroll!** New winner(s): ${winnerMentions}`);
+  await interaction.channel.send(`── ⊹ ⁺ ── reroll ── ⁺ ⊹ ──\n\nnew winner(s): ${winnerMentions} ♡`);
 
-  await interaction.editReply({ content: '✅ Giveaway rerolled!' });
+  await interaction.editReply({ content: 'done ♡ rerolled.' });
 }

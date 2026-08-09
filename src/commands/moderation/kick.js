@@ -26,21 +26,23 @@ module.exports = {
     const member = interaction.guild.members.cache.get(user.id);
 
     if (!member) {
-      return interaction.reply({ content: '❌ User not found in this server.', ephemeral: true });
+      return interaction.reply({ content: 'user not found in this server.', ephemeral: true });
     }
     if (user.id === interaction.user.id) {
-      return interaction.reply({ content: '❌ You cannot kick yourself.', ephemeral: true });
+      return interaction.reply({ content: 'you can\'t kick yourself.', ephemeral: true });
     }
     if (!member.kickable) {
-      return interaction.reply({ content: '❌ I cannot kick this user.', ephemeral: true });
+      return interaction.reply({ content: 'i can\'t kick this user.', ephemeral: true });
     }
     if (member.roles.highest.position >= interaction.member.roles.highest.position) {
-      return interaction.reply({ content: '❌ You cannot kick someone with equal or higher role.', ephemeral: true });
+      return interaction.reply({ content: 'you can\'t kick someone with an equal or higher role.', ephemeral: true });
     }
 
     try {
       await user.send({
-        embeds: [new EmbedBuilder().setColor(embedColor).setTitle('👢 You have been kicked from Marae').setDescription(`**Reason:** ${reason}`).setTimestamp()],
+        embeds: [new EmbedBuilder().setColor(embedColor).setDescription(
+          `you've been kicked from **marae**.\n**reason:** ${reason}`
+        )],
       });
     } catch (e) {}
 
@@ -48,11 +50,11 @@ module.exports = {
 
     const embed = new EmbedBuilder()
       .setColor(embedColor)
-      .setTitle('👢 Member Kicked')
-      .addFields(
-        { name: 'User', value: `${user} (${user.tag})`, inline: true },
-        { name: 'Moderator', value: interaction.user.toString(), inline: true },
-        { name: 'Reason', value: reason, inline: false },
+      .setDescription(
+        `── ⊹ ⁺ ── kick ── ⁺ ⊹ ──\n\n` +
+        `**user:** ${user} (${user.tag})\n` +
+        `**by:** ${interaction.user}\n` +
+        `**reason:** ${reason}`
       )
       .setTimestamp();
 

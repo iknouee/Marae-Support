@@ -20,12 +20,12 @@ module.exports = {
     });
 
     if (!userLevel) {
-      return interaction.reply({ content: `${user.tag} has no XP yet.`, ephemeral: true });
+      return interaction.reply({ content: `${user.username} hasn't earned any xp yet.`, ephemeral: true });
     }
 
     const xpNeeded = 5 * Math.pow(userLevel.level, 2) + 50 * userLevel.level + 100;
     const progress = Math.round((userLevel.xp / xpNeeded) * 100);
-    const bar = '█'.repeat(Math.floor(progress / 10)) + '░'.repeat(10 - Math.floor(progress / 10));
+    const bar = '▰'.repeat(Math.floor(progress / 10)) + '▱'.repeat(10 - Math.floor(progress / 10));
 
     // Get rank
     const rank = await UserLevel.countDocuments({
@@ -38,16 +38,15 @@ module.exports = {
 
     const embed = new EmbedBuilder()
       .setColor(embedColor)
-      .setTitle(`˚₊‧ ${user.username}'s Level ‧₊˚`)
       .setThumbnail(user.displayAvatarURL({ dynamic: true, size: 256 }))
-      .addFields(
-        { name: 'Level', value: `${userLevel.level}`, inline: true },
-        { name: 'Rank', value: `#${rank}`, inline: true },
-        { name: 'Messages', value: `${userLevel.totalMessages}`, inline: true },
-        { name: 'Progress', value: `${bar} ${userLevel.xp}/${xpNeeded} XP (${progress}%)` },
+      .setDescription(
+        `── ⊹ ⁺ ── ${user.username} ── ⁺ ⊹ ──\n\n` +
+        `level **${userLevel.level}** ⊹ rank **#${rank}**\n` +
+        `${bar} ${userLevel.xp}/${xpNeeded} xp\n\n` +
+        `messages: ${userLevel.totalMessages}`
       )
       .setImage(embedImage)
-      .setTimestamp();
+      .setFooter({ text: 'marae ♡ keep chatting' });
 
     await interaction.reply({ embeds: [embed] });
   },

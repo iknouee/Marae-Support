@@ -19,11 +19,14 @@ module.exports = {
 
     const embed = new EmbedBuilder()
       .setColor(embedColor)
-      .setTitle('୨୧ Goodbye ୨୧')
-      .setDescription(message)
+      .setDescription(
+        `── ⊹ ⁺ ── goodbye ── ⁺ ⊹ ──\n\n` +
+        `${message}\n\n` +
+        `${member.guild.memberCount} members remaining.`
+      )
       .setThumbnail(member.user.displayAvatarURL({ dynamic: true, size: 256 }))
       .setImage(embedImage)
-      .setFooter({ text: `${member.guild.memberCount} members remaining` })
+      .setFooter({ text: 'marae' })
       .setTimestamp();
 
     await channel.send({ embeds: [embed] });

@@ -33,25 +33,20 @@ module.exports = {
     const member = interaction.guild.members.cache.get(user.id);
 
     if (user.id === interaction.user.id) {
-      return interaction.reply({ content: '❌ You cannot ban yourself.', ephemeral: true });
+      return interaction.reply({ content: 'you can\'t ban yourself.', ephemeral: true });
     }
     if (member && !member.bannable) {
-      return interaction.reply({ content: '❌ I cannot ban this user (role hierarchy).', ephemeral: true });
+      return interaction.reply({ content: 'i can\'t ban this user.', ephemeral: true });
     }
     if (member && member.roles.highest.position >= interaction.member.roles.highest.position) {
-      return interaction.reply({ content: '❌ You cannot ban someone with equal or higher role.', ephemeral: true });
+      return interaction.reply({ content: 'you can\'t ban someone with an equal or higher role.', ephemeral: true });
     }
 
-    // DM before banning
     try {
       await user.send({
-        embeds: [
-          new EmbedBuilder()
-            .setColor(embedColor)
-            .setTitle('🔨 You have been banned from Marae')
-            .setDescription(`**Reason:** ${reason}`)
-            .setTimestamp(),
-        ],
+        embeds: [new EmbedBuilder().setColor(embedColor).setDescription(
+          `you've been banned from **marae**.\n**reason:** ${reason}`
+        )],
       });
     } catch (e) {}
 
@@ -62,11 +57,11 @@ module.exports = {
 
     const embed = new EmbedBuilder()
       .setColor(embedColor)
-      .setTitle('🔨 Member Banned')
-      .addFields(
-        { name: 'User', value: `${user} (${user.tag})`, inline: true },
-        { name: 'Moderator', value: interaction.user.toString(), inline: true },
-        { name: 'Reason', value: reason, inline: false },
+      .setDescription(
+        `── ⊹ ⁺ ── ban ── ⁺ ⊹ ──\n\n` +
+        `**user:** ${user} (${user.tag})\n` +
+        `**by:** ${interaction.user}\n` +
+        `**reason:** ${reason}`
       )
       .setTimestamp();
 

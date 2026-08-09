@@ -26,22 +26,22 @@ module.exports = {
     const member = interaction.guild.members.cache.get(user.id);
 
     if (!member) {
-      return interaction.reply({ content: '❌ User not found in this server.', ephemeral: true });
+      return interaction.reply({ content: 'user not found in this server.', ephemeral: true });
     }
 
     if (!member.isCommunicationDisabled()) {
-      return interaction.reply({ content: '❌ This user is not muted.', ephemeral: true });
+      return interaction.reply({ content: 'this user is not muted.', ephemeral: true });
     }
 
     await member.timeout(null, reason);
 
     const embed = new EmbedBuilder()
       .setColor(embedColor)
-      .setTitle('🔊 Member Unmuted')
-      .addFields(
-        { name: 'User', value: `${user} (${user.tag})`, inline: true },
-        { name: 'Moderator', value: interaction.user.toString(), inline: true },
-        { name: 'Reason', value: reason, inline: false },
+      .setDescription(
+        `── ⊹ ⁺ ── unmute ── ⁺ ⊹ ──\n\n` +
+        `**user:** ${user} (${user.tag})\n` +
+        `**by:** ${interaction.user}\n` +
+        `**reason:** ${reason}`
       )
       .setTimestamp();
 

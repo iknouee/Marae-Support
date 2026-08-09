@@ -31,21 +31,21 @@ async function handleTicketButton(interaction) {
 async function showTicketModal(interaction) {
   const modal = new ModalBuilder()
     .setCustomId('ticket_modal')
-    .setTitle('Create a Ticket');
+    .setTitle('open a ticket');
 
   const subjectInput = new TextInputBuilder()
     .setCustomId('ticket_subject')
-    .setLabel('What do you need help with?')
+    .setLabel('what do you need help with?')
     .setStyle(TextInputStyle.Short)
-    .setPlaceholder('Brief description of your issue...')
+    .setPlaceholder('brief description...')
     .setRequired(true)
     .setMaxLength(100);
 
   const detailsInput = new TextInputBuilder()
     .setCustomId('ticket_details')
-    .setLabel('Additional details')
+    .setLabel('additional details')
     .setStyle(TextInputStyle.Paragraph)
-    .setPlaceholder('Provide more context about your issue...')
+    .setPlaceholder('provide more context...')
     .setRequired(false)
     .setMaxLength(1000);
 
@@ -64,10 +64,9 @@ async function handleTicketModal(interaction) {
 
   const config = await GuildConfig.findOne({ guildId: interaction.guild.id });
   if (!config || !config.ticketCategory) {
-    return interaction.editReply({ content: '❌ Ticket system is not configured. Ask an admin to set it up.' });
+    return interaction.editReply({ content: 'ticket system isn\'t configured yet. ask an admin.' });
   }
 
-  // Check if user already has an open ticket
   const existingTicket = await Ticket.findOne({
     guildId: interaction.guild.id,
     userId: interaction.user.id,
@@ -76,18 +75,16 @@ async function handleTicketModal(interaction) {
 
   if (existingTicket) {
     return interaction.editReply({
-      content: `❌ You already have an open ticket: <#${existingTicket.channelId}>`,
+      content: `you already have an open ticket: <#${existingTicket.channelId}>`,
     });
   }
 
   const subject = interaction.fields.getTextInputValue('ticket_subject');
-  const details = interaction.fields.getTextInputValue('ticket_details') || 'No additional details.';
+  const details = interaction.fields.getTextInputValue('ticket_details') || 'no additional details.';
 
-  // Get next ticket number
   const lastTicket = await Ticket.findOne({ guildId: interaction.guild.id }).sort({ ticketNumber: -1 });
   const ticketNumber = (lastTicket?.ticketNumber || 0) + 1;
 
-  // Create channel
   const permissionOverwrites = [
     { id: interaction.guild.id, deny: [PermissionFlagsBits.ViewChannel] },
     { id: interaction.user.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages] },
@@ -108,7 +105,6 @@ async function handleTicketModal(interaction) {
     permissionOverwrites,
   });
 
-  // Save ticket
   await Ticket.create({
     guildId: interaction.guild.id,
     channelId: channel.id,
@@ -117,35 +113,35 @@ async function handleTicketModal(interaction) {
     subject,
   });
 
-  // Send embed in ticket channel
   const embed = new EmbedBuilder()
     .setColor(embedColor)
-    .setTitle(`Ticket #${ticketNumber.toString().padStart(4, '0')}`)
-    .setDescription(`**Subject:** ${subject}\n**Details:** ${details}`)
-    .addFields(
-      { name: 'Created by', value: interaction.user.toString(), inline: true },
-      { name: 'Status', value: '🟢 Open', inline: true },
+    .setDescription(
+      `── ⊹ ⁺ ── ticket #${ticketNumber.toString().padStart(4, '0')} ── ⁺ ⊹ ──\n\n` +
+      `**subject:** ${subject}\n` +
+      `**details:** ${details}\n\n` +
+      `opened by ${interaction.user} ♡\n` +
+      `a staff member will assist you shortly.`
     )
     .setImage(embedImage)
-    .setTimestamp();
+    .setFooter({ text: 'marae ♡ support' });
 
   const buttons = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId('ticket_close').setLabel('Close Ticket').setStyle(ButtonStyle.Danger).setEmoji('🔒'),
-    new ButtonBuilder().setCustomId('ticket_claim').setLabel('Claim').setStyle(ButtonStyle.Primary).setEmoji('🙋'),
+    new ButtonBuilder().setCustomId('ticket_close').setLabel('close').setStyle(ButtonStyle.Secondary).setEmoji('🔒'),
+    new ButtonBuilder().setCustomId('ticket_claim').setLabel('claim').setStyle(ButtonStyle.Secondary).setEmoji('♡'),
   );
 
-  await channel.send({ content: `${interaction.user} welcome to your ticket!`, embeds: [embed], components: [buttons] });
+  await channel.send({ content: `${interaction.user}`, embeds: [embed], components: [buttons] });
 
-  await interaction.editReply({ content: `✅ Ticket created: ${channel}` });
+  await interaction.editReply({ content: `done ♡ ticket created: ${channel}` });
 }
 
 async function closeTicket(interaction) {
   const ticket = await Ticket.findOne({ channelId: interaction.channel.id, status: 'open' });
   if (!ticket) {
-    return interaction.reply({ content: '❌ This is not an open ticket.', ephemeral: true });
+    return interaction.reply({ content: 'this isn\'t an open ticket.', ephemeral: true });
   }
 
-  await interaction.reply({ content: '🔒 Closing this ticket in 5 seconds...' });
+  await interaction.reply({ content: 'closing in 5 seconds...' });
 
   ticket.status = 'closed';
   ticket.closedAt = new Date();
@@ -154,18 +150,18 @@ async function closeTicket(interaction) {
   setTimeout(async () => {
     await interaction.channel.delete().catch(() => {});
 
-    // Log to ticket log channel
     const config = await GuildConfig.findOne({ guildId: interaction.guild.id });
     if (config?.ticketLogChannel) {
       const logChannel = interaction.guild.channels.cache.get(config.ticketLogChannel);
       if (logChannel) {
         const logEmbed = new EmbedBuilder()
           .setColor(embedColor)
-          .setTitle(`Ticket #${ticket.ticketNumber.toString().padStart(4, '0')} Closed`)
-          .addFields(
-            { name: 'Opened by', value: `<@${ticket.userId}>`, inline: true },
-            { name: 'Closed by', value: interaction.user.toString(), inline: true },
-            { name: 'Subject', value: ticket.subject, inline: false },
+          .setDescription(
+            `── ⊹ ⁺ ── ticket closed ── ⁺ ⊹ ──\n\n` +
+            `**ticket:** #${ticket.ticketNumber.toString().padStart(4, '0')}\n` +
+            `**opened by:** <@${ticket.userId}>\n` +
+            `**closed by:** ${interaction.user}\n` +
+            `**subject:** ${ticket.subject}`
           )
           .setTimestamp();
         await logChannel.send({ embeds: [logEmbed] });
@@ -177,17 +173,17 @@ async function closeTicket(interaction) {
 async function claimTicket(interaction) {
   const ticket = await Ticket.findOne({ channelId: interaction.channel.id, status: 'open' });
   if (!ticket) {
-    return interaction.reply({ content: '❌ This is not an open ticket.', ephemeral: true });
+    return interaction.reply({ content: 'this isn\'t an open ticket.', ephemeral: true });
   }
 
   if (ticket.claimedBy) {
-    return interaction.reply({ content: `❌ Already claimed by <@${ticket.claimedBy}>.`, ephemeral: true });
+    return interaction.reply({ content: `already claimed by <@${ticket.claimedBy}>.`, ephemeral: true });
   }
 
   ticket.claimedBy = interaction.user.id;
   await ticket.save();
 
-  await interaction.reply({ content: `🙋 ${interaction.user} has claimed this ticket.` });
+  await interaction.reply({ content: `${interaction.user} claimed this ticket ♡` });
 }
 
 module.exports = { handleTicketButton, handleTicketModal };

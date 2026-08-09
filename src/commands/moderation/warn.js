@@ -27,13 +27,13 @@ module.exports = {
     const member = interaction.guild.members.cache.get(user.id);
 
     if (user.id === interaction.user.id) {
-      return interaction.reply({ content: '❌ You cannot warn yourself.', ephemeral: true });
+      return interaction.reply({ content: 'you can\'t warn yourself.', ephemeral: true });
     }
     if (user.bot) {
-      return interaction.reply({ content: '❌ You cannot warn bots.', ephemeral: true });
+      return interaction.reply({ content: 'you can\'t warn bots.', ephemeral: true });
     }
     if (member && member.roles.highest.position >= interaction.member.roles.highest.position) {
-      return interaction.reply({ content: '❌ You cannot warn someone with equal or higher role.', ephemeral: true });
+      return interaction.reply({ content: 'you can\'t warn someone with an equal or higher role.', ephemeral: true });
     }
 
     await Warning.create({
@@ -50,39 +50,29 @@ module.exports = {
 
     const embed = new EmbedBuilder()
       .setColor(embedColor)
-      .setTitle('⚠️ Member Warned')
-      .addFields(
-        { name: 'User', value: `${user} (${user.tag})`, inline: true },
-        { name: 'Moderator', value: interaction.user.toString(), inline: true },
-        { name: 'Reason', value: reason, inline: false },
-        { name: 'Total Warnings', value: `${totalWarnings}`, inline: true },
+      .setDescription(
+        `── ⊹ ⁺ ── warn ── ⁺ ⊹ ──\n\n` +
+        `**user:** ${user} (${user.tag})\n` +
+        `**by:** ${interaction.user}\n` +
+        `**reason:** ${reason}\n` +
+        `**total warnings:** ${totalWarnings}`
       )
       .setTimestamp();
 
     await interaction.reply({ embeds: [embed] });
 
-    // Try to DM the user
     try {
       await user.send({
-        embeds: [
-          new EmbedBuilder()
-            .setColor(embedColor)
-            .setTitle('⚠️ You have been warned in Marae')
-            .setDescription(`**Reason:** ${reason}\n**Total Warnings:** ${totalWarnings}`)
-            .setTimestamp(),
-        ],
+        embeds: [new EmbedBuilder().setColor(embedColor).setDescription(
+          `you've been warned in **marae**.\n**reason:** ${reason}\n**total:** ${totalWarnings} warning(s)`
+        )],
       });
-    } catch (e) {
-      // DMs disabled
-    }
+    } catch (e) {}
 
-    // Log to modlog
     const config = await GuildConfig.findOne({ guildId: interaction.guild.id });
     if (config?.modlogChannel) {
       const logChannel = interaction.guild.channels.cache.get(config.modlogChannel);
-      if (logChannel) {
-        await logChannel.send({ embeds: [embed] });
-      }
+      if (logChannel) await logChannel.send({ embeds: [embed] });
     }
   },
 };
