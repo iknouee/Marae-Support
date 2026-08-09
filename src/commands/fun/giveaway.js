@@ -82,7 +82,7 @@ async function startGiveaway(interaction) {
       .setCustomId('giveaway_enter')
       .setLabel('enter')
       .setStyle(ButtonStyle.Secondary)
-      .setEmoji('♡'),
+      .setEmoji('🎉'),
   );
 
   const message = await channel.send({ embeds: [embed], components: [row] });

@@ -41,7 +41,7 @@ module.exports = {
         .setCustomId('ticket_create')
         .setLabel('open ticket')
         .setStyle(ButtonStyle.Secondary)
-        .setEmoji('♡'),
+        .setEmoji('🎫'),
     );
 
     await channel.send({ embeds: [embed], components: [row] });
