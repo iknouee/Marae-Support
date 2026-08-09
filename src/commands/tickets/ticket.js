@@ -5,6 +5,7 @@ const {
   ButtonBuilder,
   ButtonStyle,
   PermissionFlagsBits,
+  MessageFlags,
 } = require('discord.js');
 const { embedImage, embedColor } = require('../../config');
 
@@ -22,8 +23,6 @@ module.exports = {
             .setRequired(false))),
 
   async execute(interaction) {
-    await interaction.deferReply({ ephemeral: true });
-
     const channel = interaction.options.getChannel('channel') || interaction.channel;
 
     const embed = new EmbedBuilder()
@@ -45,6 +44,6 @@ module.exports = {
     );
 
     await channel.send({ embeds: [embed], components: [row] });
-    await interaction.editReply({ content: `done ♡ ticket panel sent in ${channel}.` });
+    await interaction.reply({ content: `done ♡ ticket panel sent in ${channel}.`, flags: MessageFlags.Ephemeral });
   },
 };

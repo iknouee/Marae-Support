@@ -8,6 +8,7 @@ const {
   TextInputStyle,
   ChannelType,
   PermissionFlagsBits,
+  MessageFlags,
 } = require('discord.js');
 const Ticket = require('../models/Ticket');
 const GuildConfig = require('../models/GuildConfig');
@@ -60,7 +61,7 @@ async function showTicketModal(interaction) {
 async function handleTicketModal(interaction) {
   if (interaction.customId !== 'ticket_modal') return;
 
-  await interaction.deferReply({ ephemeral: true });
+  await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
   const config = await GuildConfig.findOne({ guildId: interaction.guild.id });
   if (!config || !config.ticketCategory) {
@@ -138,7 +139,7 @@ async function handleTicketModal(interaction) {
 async function closeTicket(interaction) {
   const ticket = await Ticket.findOne({ channelId: interaction.channel.id, status: 'open' });
   if (!ticket) {
-    return interaction.reply({ content: 'this isn\'t an open ticket.', ephemeral: true });
+    return interaction.reply({ content: 'this isn\'t an open ticket.', flags: MessageFlags.Ephemeral });
   }
 
   await interaction.reply({ content: 'closing in 5 seconds...' });
@@ -173,11 +174,11 @@ async function closeTicket(interaction) {
 async function claimTicket(interaction) {
   const ticket = await Ticket.findOne({ channelId: interaction.channel.id, status: 'open' });
   if (!ticket) {
-    return interaction.reply({ content: 'this isn\'t an open ticket.', ephemeral: true });
+    return interaction.reply({ content: 'this isn\'t an open ticket.', flags: MessageFlags.Ephemeral });
   }
 
   if (ticket.claimedBy) {
-    return interaction.reply({ content: `already claimed by <@${ticket.claimedBy}>.`, ephemeral: true });
+    return interaction.reply({ content: `already claimed by <@${ticket.claimedBy}>.`, flags: MessageFlags.Ephemeral });
   }
 
   ticket.claimedBy = interaction.user.id;
